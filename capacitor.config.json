@@ -1,0 +1,10 @@
+{
+  "appId": "com.adivah.catease",
+  "appName": "CatEase",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://cat-ease-frontend.vercel.app/",
+    "cleartext": true
+  }
+}

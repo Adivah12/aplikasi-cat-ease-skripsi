@@ -1,0 +1,12 @@
+# Mengabaikan folder unduhan library Node.js
+node_modules/
+
+# Mengabaikan file log dan temporary biner
+.DS_Store
+npm-debug.log*
+
+# Mengabaikan file konfigurasi lokal Android Studio yang rahasia
+android/.gradle/
+android/local.properties
+android/app/build/
+android/.idea/
