@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CatEase - Deteksi Penyakit Kulit Kucing</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script type="module" src="https://unpkg.com/@ionic/pwa-elements@latest/dist/ionicpwaelements/ionicpwaelements.esm.js"></script>
+    <script nomodule src="https://unpkg.com/@ionic/pwa-elements@latest/dist/ionicpwaelements/ionicpwaelements.js"></script>
+
     <style>
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -30,12 +34,17 @@
                 <img id="image-preview" src="#" alt="Pratinjau Gambar" class="max-h-full object-contain rounded-xl">
             </div>
 
-            <label class="w-full flex flex-col items-center px-6 py-8 bg-gradient-to-br from-blue-50 to-blue-100 text-blue-600 rounded-2xl tracking-wide uppercase border-2 border-blue-200 cursor-pointer hover:from-blue-100 hover:to-blue-200 transition duration-300 mb-4 shadow-sm">
-                <span class="text-4xl mb-2">📷</span>
-                <span class="text-sm font-bold">Pilih Foto atau Ambil Gambar</span>
-                <span class="text-xs opacity-70 font-normal mt-1">Format: JPG, PNG, atau WebP</span>
-                <input type='file' id="image-input" accept="image/*" class="hidden" />
-            </label>
+            <div class="flex gap-4 mb-4">
+                <button id="btn-camera" class="flex-1 flex flex-col items-center px-4 py-6 bg-gradient-to-br from-red-50 to-red-100 text-red-600 rounded-2xl tracking-wide uppercase border-2 border-red-200 hover:from-red-100 hover:to-red-200 transition duration-300 shadow-sm">
+                    <span class="text-3xl mb-2">📹</span>
+                    <span class="text-xs font-bold">Buka Kamera</span>
+                </button>
+                <label class="flex-1 flex flex-col items-center px-4 py-6 bg-gradient-to-br from-blue-50 to-blue-100 text-blue-600 rounded-2xl tracking-wide uppercase border-2 border-blue-200 cursor-pointer hover:from-blue-100 hover:to-blue-200 transition duration-300 shadow-sm">
+                    <span class="text-3xl mb-2">🖼️</span>
+                    <span class="text-xs font-bold">Pilih dari Galeri</span>
+                    <input type='file' id="image-input" accept="image/*" class="hidden" />
+                </label>
+            </div>
 
             <button id="btn-predict" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-purple-700 transition duration-300 disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed disabled:shadow-none" disabled>
                 🔍 Mulai Analisis
@@ -74,48 +83,96 @@
         <p>&copy; 2026 Aditya Vahreza (UNKRIS). All Rights Reserved.</p>
     </footer>
 
+    <script src="https://unpkg.com/@capacitor/core"></script>
+    <script src="https://unpkg.com/@capacitor/camera"></script>
     <script>
         const imageInput = document.getElementById('image-input');
         const imagePreview = document.getElementById('image-preview');
         const previewContainer = document.getElementById('preview-container');
         const btnPredict = document.getElementById('btn-predict');
+        const btnCamera = document.getElementById('btn-camera');
         const loading = document.getElementById('loading');
         const resultCard = document.getElementById('result-card');
 
         // URL API HUGGING FACE YANG SUDAH ONLINE
-        const API_URL = "https://adivah-catease-api.hf.space/predict"; 
+        const API_URL = "https://adivah-catease-api.hf.space/predict";
 
+        // 🌟 PERBAIKAN: Definisi database rekomendasi agar tidak terjadi ReferenceError saat prediksi selesai
         const adviceDatabase = {
-            "Flea Allergy": "Isolasi kucing dari peliharaan lain. Berikan obat tetes kutu khusus kucing sesuai dosis obat veteriner, mandikan dengan sampo antiparasit, dan cuci alas tidur kucing secara menyeluruh.",
-            "Health": "Kulit dan bulu kucing berada dalam kondisi normal dan bersih. Pertahankan pola makan bernutrisi tinggi, jaga kebersihan lingkungan kandang, dan lakukan sisir bulu secara berkala.",
-            "Ringworm": "Gunakan sarung tangan saat memegang kucing karena jamur ini menular ke manusia (Zoonosis). Mandikan kucing dengan sampo antijamur (Ketoconazole) seminggu dua kali dan oleskan salep antijamur.",
-            "Scabies": "Segera pisahkan kandang karena tingkat penularan antar-kucing sangat tinggi. Berikan suntikan atau obat oles anti-tungau (Ivermectin/Selamectin) di bawah pengawasan ketat dokter hewan."
+            "Ringworm": "Pisahkan kucing dari hewan lain. Mandikan dengan sampo antijamur (ketokonazol/mikonazol) 2x seminggu dan oleskan salep antijamur sesuai anjuran dokter hewan.",
+            "Scabies": "Berikan obat tetes tengkuk (spot-on) khusus kutu/tungau, bersihkan kandang secara menyeluruh, dan konsultasikan ke dokter hewan untuk suntik antiparasit.",
+            "Flea Allergy Dermatitis": "Berikan obat kutu rutin, mandikan dengan sampo alami (oatmeal) untuk meredakan gatal, dan bersihkan area bermain kucing dari kutu.",
+            "Healthy": "Kulit kucing terlihat sehat! Tetap pertahankan nutrisi makanan yang baik dan sisir bulunya secara teratur."
         };
 
-        imageInput.addEventListener('change', function() {
-            const file = this.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.addEventListener('load', function() {
-                    imagePreview.setAttribute('src', this.result);
-                    previewContainer.classList.remove('hidden');
-                    btnPredict.disabled = false;
-                    resultCard.classList.add('hidden');
+        // Import Capacitor Camera
+        const { Camera, CameraResultType } = window.capacitorExports;
+
+        // Fungsi untuk handle file dan menampilkan preview
+        function handleImageFile(file) {
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                previewContainer.classList.remove('hidden');
+                btnPredict.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Event listener untuk file input (Galeri)
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            handleImageFile(file);
+        });
+
+        // Event listener untuk tombol kamera
+        btnCamera.addEventListener('click', async function() {
+            try {
+                const image = await Camera.getPhoto({
+                    quality: 90,
+                    allowEditing: false,
+                    resultType: CameraResultType.DataUrl
                 });
-                reader.readAsDataURL(file);
+                
+                // Konversi data URL ke Blob untuk API
+                const byteString = atob(image.dataUrl.split(',')[1]);
+                const ab = new ArrayBuffer(byteString.length);
+                const ia = new Uint8Array(ab);
+                for (let i = 0; i < byteString.length; i++) {
+                    ia[i] = byteString.charCodeAt(i);
+                }
+                const blob = new Blob([ab], { type: 'image/jpeg' });
+                const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
+                
+                // Set imageInput.files agar bisa digunakan di btnPredict
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                imageInput.files = dataTransfer.files;
+                
+                handleImageFile(file);
+            } catch (error) {
+                console.error('Camera error:', error);
+                if (error.message.includes('cancelled')) {
+                    console.log('User membatalkan pengambilan foto');
+                } else {
+                    alert('Kamera tidak tersedia atau PWA Elements belum dimuat sempurna.');
+                }
             }
         });
 
+        // Event listener untuk tombol prediksi
         btnPredict.addEventListener('click', async function() {
             const file = imageInput.files[0];
             if (!file) return;
 
-            const formData = new FormData();
-            formData.append('image', file);
-
+            btnPredict.disabled = true;
             loading.classList.remove('hidden');
             resultCard.classList.add('hidden');
-            btnPredict.disabled = true;
+
+            const formData = new FormData();
+            formData.append('image', file);
 
             try {
                 const response = await fetch(API_URL, {
@@ -127,6 +184,7 @@
                 if (data.status === "success") {
                     document.getElementById('res-prediction').innerText = data.prediction;
                     document.getElementById('res-probability').innerText = data.probability;
+                    // Mengambil rekomendasi dari database di atas berdasarkan hasil prediksi
                     document.getElementById('res-advice').innerText = adviceDatabase[data.prediction] || "Segera konsultasikan ke dokter hewan.";
                     resultCard.classList.remove('hidden');
                 } else {
