@@ -1,203 +1,214 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CatEase - Deteksi Penyakit Kulit Kucing</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <script type="module" src="https://unpkg.com/@ionic/pwa-elements@latest/dist/ionicpwaelements/ionicpwaelements.esm.js"></script>
-    <script nomodule src="https://unpkg.com/@ionic/pwa-elements@latest/dist/ionicpwaelements/ionicpwaelements.js"></script>
-
+    <title>Cat Ease - Deteksi Penyakit Kulit Kucing</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeIn { animation: fadeIn 0.4s ease-out; }
-        body { background: linear-gradient(135deg, #f0f7ff 0%, #fff5f7 100%); }
+        .preview-img { max-height: 250px; object-fit: cover; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-blue-50 via-white to-purple-50 font-sans min-h-screen flex flex-col justify-between">
+<body class="bg-gray-50 font-sans min-h-screen flex flex-col justify-between">
 
-    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white text-center py-6 shadow-lg sticky top-0 z-10">
-        <h1 class="text-3xl font-bold tracking-wider">🐾 CatEase</h1>
-        <p class="text-sm opacity-90 mt-1">Deteksi Kesehatan Kulit Kucing</p>
+    <header class="bg-emerald-600 text-white py-4 px-6 shadow-md text-center rounded-b-2xl">
+        <h1 class="text-2xl font-bold tracking-wide">🐾 Cat Ease</h1>
+        <p class="text-xs opacity-90 mt-1">Sistem Pemindai Kesehatan Kulit Kucing Terintegrasi</p>
     </header>
 
-    <main class="p-4 flex-grow max-w-2xl mx-auto w-full space-y-6 pb-8">
+    <main class="flex-1 max-w-md mx-auto w-full p-6 flex flex-col justify-center space-y-6">
         
-        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 text-center hover:shadow-xl transition-shadow duration-300">
-            <p class="text-base font-medium text-gray-700 mb-6">📸 Unggah foto gejala kulit kucing</p>
-            
-            <div id="preview-container" class="hidden mb-6 border-2 border-dashed border-blue-300 rounded-2xl overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
-                <img id="image-preview" src="#" alt="Pratinjau Gambar" class="max-h-full object-contain rounded-xl">
+        <div id="dropArea" class="border-2 border-dashed border-emerald-300 rounded-2xl p-6 bg-white flex flex-col items-center justify-center min-h-[220px] transition shadow-sm">
+            <img id="imagePreview" src="#" alt="Pratinjau" class="preview-img rounded-xl hidden mb-2">
+            <div id="uploadPlaceholder" class="text-center">
+                <span class="text-4xl text-emerald-500">📸</span>
+                <p class="text-sm text-gray-500 font-medium mt-2">Media Pemindai Siap</p>
+                <p class="text-xs text-gray-400 mt-1">Gunakan kamera langsung atau ambil dari galeri foto</p>
             </div>
+        </div>
 
-            <div class="flex gap-4 mb-4">
-                <button id="btn-camera" class="flex-1 flex flex-col items-center px-4 py-6 bg-gradient-to-br from-red-50 to-red-100 text-red-600 rounded-2xl tracking-wide uppercase border-2 border-red-200 hover:from-red-100 hover:to-red-200 transition duration-300 shadow-sm">
-                    <span class="text-3xl mb-2">📹</span>
-                    <span class="text-xs font-bold">Buka Kamera</span>
+        <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btnCamera" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold py-3 px-2 rounded-xl transition text-xs shadow-sm cursor-pointer text-center flex flex-col items-center justify-center space-y-1">
+                    <span class="text-lg">📷</span>
+                    <span>Kamera Depan/Belakang</span>
                 </button>
-                <label class="flex-1 flex flex-col items-center px-4 py-6 bg-gradient-to-br from-blue-50 to-blue-100 text-blue-600 rounded-2xl tracking-wide uppercase border-2 border-blue-200 cursor-pointer hover:from-blue-100 hover:to-blue-200 transition duration-300 shadow-sm">
-                    <span class="text-3xl mb-2">🖼️</span>
-                    <span class="text-xs font-bold">Pilih dari Galeri</span>
-                    <input type='file' id="image-input" accept="image/*" class="hidden" />
-                </label>
+                <button id="btnGallery" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold py-3 px-2 rounded-xl transition text-xs shadow-sm cursor-pointer text-center flex flex-col items-center justify-center space-y-1">
+                    <span class="text-lg">🖼️</span>
+                    <span>Ambil dari Galeri</span>
+                </button>
             </div>
-
-            <button id="btn-predict" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-purple-700 transition duration-300 disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed disabled:shadow-none" disabled>
-                🔍 Mulai Analisis
+            
+            <button id="btnPredict" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition text-sm shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" disabled>
+                🔬 Mulai Analisis Diagnosis
             </button>
         </div>
 
-        <div id="loading" class="hidden text-center py-8">
-            <div class="flex justify-center mb-4">
-                <div class="animate-spin inline-block w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full"></div>
-            </div>
-            <p class="text-base text-gray-600 font-medium">Sedang menganalisis gambar...</p>
-            <p class="text-xs text-gray-400 mt-2">Mohon tunggu sebentar</p>
+        <div id="loading" class="hidden flex flex-col items-center justify-center space-y-2 py-4">
+            <div class="animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div>
+            <p class="text-xs text-gray-500 animate-pulse">Menghubungi server cloud AI...</p>
         </div>
 
-        <div id="result-card" class="hidden bg-gradient-to-br from-white to-blue-50 p-8 rounded-3xl shadow-lg border-t-4 border-green-500 space-y-5 animate-fadeIn">
-            <h3 class="text-2xl font-bold text-gray-800">✨ Hasil Analisis</h3>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                    <p class="text-xs text-gray-400 uppercase tracking-wider font-bold mb-2">Kondisi</p>
-                    <p id="res-prediction" class="text-2xl font-extrabold text-blue-600">-</p>
-                </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                    <p class="text-xs text-gray-400 uppercase tracking-wider font-bold mb-2">Kepercayaan</p>
-                    <p id="res-probability" class="text-2xl font-bold text-purple-600">-</p>
-                </div>
-            </div>
+        <div id="resultContainer" class="hidden p-5 rounded-2xl shadow-sm border transition duration-300">
+            <h3 id="resultTitle" class="font-bold text-lg mb-1"></h3>
+            <p id="resultMessage" class="text-sm"></p>
             
-            <div class="bg-amber-50 border-l-4 border-amber-500 p-5 rounded-xl">
-                <h4 class="text-sm font-bold text-amber-900 uppercase mb-3">💡 Rekomendasi:</h4>
-                <p id="res-advice" class="text-sm text-amber-800 leading-relaxed">-</p>
+            <div id="resultScoreContainer" class="mt-3 pt-3 border-t border-gray-100 hidden space-y-2">
+                <div>
+                    <span class="text-xs text-gray-400 font-semibold block uppercase tracking-wider">Akurasi Keyakinan Model:</span>
+                    <span id="resultScore" class="text-xl font-extrabold"></span>
+                </div>
+                <div class="pt-1 flex items-center space-x-1 text-xs text-gray-400 font-medium">
+                    <span>⚡ Waktu Inferensi:</span>
+                    <span id="resultLatency" class="font-bold text-gray-600"></span>
+                </div>
             </div>
         </div>
+
     </main>
 
-    <footer class="text-center py-4 text-gray-500 text-xs bg-white/80 backdrop-blur border-t border-gray-200 shadow-sm">
-        <p>&copy; 2026 Aditya Vahreza (UNKRIS). All Rights Reserved.</p>
+    <footer class="text-center py-4 text-xs text-gray-400 bg-white border-t border-gray-100">
+        &copy; 2026 Cat Ease Project &bull; Universitas Krisnadwipayana
     </footer>
 
-    <script src="https://unpkg.com/@capacitor/core"></script>
-    <script src="https://unpkg.com/@capacitor/camera"></script>
-    <script>
-        const imageInput = document.getElementById('image-input');
-        const imagePreview = document.getElementById('image-preview');
-        const previewContainer = document.getElementById('preview-container');
-        const btnPredict = document.getElementById('btn-predict');
-        const btnCamera = document.getElementById('btn-camera');
+    <script type="module">
+        import { Camera, CameraResultType, CameraSource } from 'https://cdn.jsdelivr.net/npm/@capacitor/camera@6/+esm';
+
+        const btnCamera = document.getElementById('btnCamera');
+        const btnGallery = document.getElementById('btnGallery');
+        const btnPredict = document.getElementById('btnPredict');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
         const loading = document.getElementById('loading');
-        const resultCard = document.getElementById('result-card');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const resultScore = document.getElementById('resultScore');
+        const resultScoreContainer = document.getElementById('resultScoreContainer');
+        const resultLatency = document.getElementById('resultLatency'); // Variabel DOM Latensi Baru
 
-        // URL API HUGGING FACE YANG SUDAH ONLINE
-        const API_URL = "https://adivah-catease-api.hf.space/predict";
+        const API_URL = "https://adivah-catease-api-v2.hf.space/predict"; 
 
-        // 🌟 PERBAIKAN: Definisi database rekomendasi agar tidak terjadi ReferenceError saat prediksi selesai
-        const adviceDatabase = {
-            "Ringworm": "Pisahkan kucing dari hewan lain. Mandikan dengan sampo antijamur (ketokonazol/mikonazol) 2x seminggu dan oleskan salep antijamur sesuai anjuran dokter hewan.",
-            "Scabies": "Berikan obat tetes tengkuk (spot-on) khusus kutu/tungau, bersihkan kandang secara menyeluruh, dan konsultasikan ke dokter hewan untuk suntik antiparasit.",
-            "Flea Allergy Dermatitis": "Berikan obat kutu rutin, mandikan dengan sampo alami (oatmeal) untuk meredakan gatal, dan bersihkan area bermain kucing dari kutu.",
-            "Healthy": "Kulit kucing terlihat sehat! Tetap pertahankan nutrisi makanan yang baik dan sisir bulunya secara teratur."
-        };
+        let selectedFileBlob = null;
 
-        // Import Capacitor Camera
-        const { Camera, CameraResultType } = window.capacitorExports;
+        async function handleImageSelection(image) {
+            try {
+                const response = await fetch(image.webPath);
+                selectedFileBlob = await response.blob();
 
-        // Fungsi untuk handle file dan menampilkan preview
-        function handleImageFile(file) {
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                imagePreview.src = e.target.result;
-                previewContainer.classList.remove('hidden');
+                imagePreview.src = image.webPath;
+                imagePreview.classList.remove('hidden');
+                uploadPlaceholder.classList.add('hidden');
                 btnPredict.disabled = false;
-            };
-            reader.readAsDataURL(file);
+                resultContainer.classList.add('hidden');
+            } catch (err) {
+                console.error("Gagal memproses file gambar:", err);
+            }
         }
 
-        // Event listener untuk file input (Galeri)
-        imageInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            handleImageFile(file);
-        });
-
-        // Event listener untuk tombol kamera
-        btnCamera.addEventListener('click', async function() {
+        btnCamera.addEventListener('click', async () => {
             try {
                 const image = await Camera.getPhoto({
                     quality: 90,
                     allowEditing: false,
-                    resultType: CameraResultType.DataUrl
+                    resultType: CameraResultType.Uri,
+                    source: CameraSource.Camera
                 });
-                
-                // Konversi data URL ke Blob untuk API
-                const byteString = atob(image.dataUrl.split(',')[1]);
-                const ab = new ArrayBuffer(byteString.length);
-                const ia = new Uint8Array(ab);
-                for (let i = 0; i < byteString.length; i++) {
-                    ia[i] = byteString.charCodeAt(i);
-                }
-                const blob = new Blob([ab], { type: 'image/jpeg' });
-                const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
-                
-                // Set imageInput.files agar bisa digunakan di btnPredict
-                const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(file);
-                imageInput.files = dataTransfer.files;
-                
-                handleImageFile(file);
+                await handleImageSelection(image);
             } catch (error) {
-                console.error('Camera error:', error);
-                if (error.message.includes('cancelled')) {
-                    console.log('User membatalkan pengambilan foto');
-                } else {
-                    alert('Kamera tidak tersedia atau PWA Elements belum dimuat sempurna.');
-                }
+                console.log("User membatalkan jepretan kamera.");
             }
         });
 
-        // Event listener untuk tombol prediksi
-        btnPredict.addEventListener('click', async function() {
-            const file = imageInput.files[0];
-            if (!file) return;
+        btnGallery.addEventListener('click', async () => {
+            try {
+                const image = await Camera.getPhoto({
+                    quality: 90,
+                    allowEditing: false,
+                    resultType: CameraResultType.Uri,
+                    source: CameraSource.Photos
+                });
+                await handleImageSelection(image);
+            } catch (error) {
+                console.log("User membatalkan pemilihan foto dari galeri.");
+            }
+        });
 
-            btnPredict.disabled = true;
-            loading.classList.remove('hidden');
-            resultCard.classList.add('hidden');
+        btnPredict.addEventListener('click', async () => {
+            if (!selectedFileBlob) return;
 
             const formData = new FormData();
-            formData.append('image', file);
+            formData.append('image', selectedFileBlob, 'kucing_lapangan.jpg');
+
+            loading.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            btnPredict.disabled = true;
+
+            // ⏱️ CATAT WAKTU MULAI (START TIME)
+            const startTime = performance.now();
 
             try {
                 const response = await fetch(API_URL, {
                     method: 'POST',
                     body: formData
                 });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
                 const data = await response.json();
                 
-                if (data.status === "success") {
-                    document.getElementById('res-prediction').innerText = data.prediction;
-                    document.getElementById('res-probability').innerText = data.probability;
-                    // Mengambil rekomendasi dari database di atas berdasarkan hasil prediksi
-                    document.getElementById('res-advice').innerText = adviceDatabase[data.prediction] || "Segera konsultasikan ke dokter hewan.";
-                    resultCard.classList.remove('hidden');
-                } else {
-                    alert("Gagal memproses prediksi: " + data.message);
-                }
-            } catch (error) {
-                console.error(error);
-                alert("Gagal terhubung ke Cloud API Server.");
-            } finally {
+                // ⏱️ HITUNG SELISIH WAKTU (END TIME - START TIME)
+                const endTime = performance.now();
+                const latencySeconds = ((endTime - startTime) / 1000).toFixed(2);
+
                 loading.classList.add('hidden');
                 btnPredict.disabled = false;
+                resultContainer.classList.remove('hidden');
+
+                // Tampilkan latensi ke elemen UI
+                resultLatency.innerText = `${latencySeconds} Detik`;
+
+                if (data.status === "success") {
+                    resultContainer.className = "p-5 rounded-2xl shadow-sm border bg-emerald-50 border-emerald-200 text-emerald-900";
+                    resultTitle.innerText = `🎯 Terdeteksi: ${data.prediction}`;
+                    
+                    if (data.prediction === "Health") {
+                        resultMessage.innerText = "Kondisi jaringan kulit kucing terindikasi bersih, normal, dan terbebas dari serangan klinis primer.";
+                    } else {
+                        resultMessage.innerText = `Ditemukan lesi kulit abnormal yang condong pada gejala klinis ${data.prediction}. Disarankan pemberian penanganan topikal (obat luar).`;
+                    }
+                    
+                    resultScoreContainer.classList.remove('hidden');
+                    resultScore.innerText = data.probability;
+                    resultScore.className = "text-xl font-extrabold text-emerald-600";
+
+                } else if (data.status === "rejected") {
+                    resultContainer.className = "p-5 rounded-2xl shadow-sm border bg-amber-50 border-amber-200 text-amber-900";
+                    resultTitle.innerText = "⚠️ Citra Tidak Valid";
+                    resultMessage.innerText = "Sistem menolak objek karena fitur visual tidak memenuhi standar minimal urgensi medis diagnosis (90%). Silakan ambil ulang foto lesi kulit kucing dengan jelas.";
+                    
+                    resultScoreContainer.classList.remove('hidden');
+                    resultScore.innerText = data.highest_detected_score;
+                    resultScore.className = "text-xl font-extrabold text-amber-600";
+                }
+
+            } catch (error) {
+                loading.classList.add('hidden');
+                btnPredict.disabled = false;
+                console.error("Detail Error Jaringan:", error);
+                showError("Gagal terhubung ke server AI Hugging Face. Jika Space baru saja di-deploy, pastikan statusnya sudah 'Running'.");
             }
         });
+
+        function showError(message) {
+            resultContainer.classList.remove('hidden');
+            resultContainer.className = "p-5 rounded-2xl shadow-sm border bg-red-50 border-red-200 text-red-900";
+            resultTitle.innerText = "❌ Gangguan Jaringan";
+            resultMessage.innerText = message;
+            resultScoreContainer.classList.add('hidden');
+        }
     </script>
 </body>
 </html>

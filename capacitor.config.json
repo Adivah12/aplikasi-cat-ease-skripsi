@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://cat-ease-frontend.vercel.app/",
+    "url": "https://cateasev2.vercel.app/",
     "cleartext": true
   }
 }
