@@ -1,5 +1,3 @@
-Tentu. Saya rapikan sekaligus membuatnya lebih **profesional, konsisten, dan enak dibaca di GitHub**. Saya juga memperbaiki struktur heading, code block, badge, deskripsi proyek, serta bagian instalasi dan CI/CD.
-
 # 🐱 CatEase Mobile App
 
 [![Capacitor](https://img.shields.io/badge/Capacitor-v6-blue.svg)](https://capacitorjs.com/)
